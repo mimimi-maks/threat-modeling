@@ -1,0 +1,177 @@
+digraph tm {
+    graph [
+        fontname = Arial;
+        fontsize = 14;
+    ]
+    node [
+        fontname = Arial;
+        fontsize = 14;
+        rankdir = lr;
+    ]
+    edge [
+        shape = none;
+        arrowtail = onormal;
+        fontname = Arial;
+        fontsize = 12;
+    ]
+    labelloc = "t";
+    fontsize = 20;
+    nodesep = 1;
+
+    subgraph cluster_boundary_DMZ_88f2d9c06f {
+        graph [
+            fontsize = 10;
+            fontcolor = black;
+            style = dashed;
+            color = firebrick2;
+            label = <<i>DMZ</i>>;
+        ]
+
+        server_ВебприложениеFrontend_f8af758679 [
+            shape = circle;
+            color = black;
+            fontcolor = black;
+            label = "Веб-приложение\n(Frontend)";
+            margin = 0.02;
+        ]
+
+    }
+
+    subgraph cluster_boundary_Внешнийплатёжныйшлюз_f2eb7a3ff7 {
+        graph [
+            fontsize = 10;
+            fontcolor = black;
+            style = dashed;
+            color = firebrick2;
+            label = <<i>Внешний платёжный<br/>шлюз</i>>;
+        ]
+
+        server_Платёжныйшлюзвнешний_c76a0a7067 [
+            shape = circle;
+            color = black;
+            fontcolor = black;
+            label = "Платёжный шлюз\n(внешний)";
+            margin = 0.02;
+        ]
+
+    }
+
+    subgraph cluster_boundary_Внутренняясеть_579e9aae81 {
+        graph [
+            fontsize = 10;
+            fontcolor = black;
+            style = dashed;
+            color = firebrick2;
+            label = <<i>Внутренняя сеть</i>>;
+        ]
+
+        server_APIшлюз_2c440ebe53 [
+            shape = circle;
+            color = black;
+            fontcolor = black;
+            label = "API-шлюз";
+            margin = 0.02;
+        ]
+
+        server_Сервисзаказов_0291419f72 [
+            shape = circle;
+            color = black;
+            fontcolor = black;
+            label = "Сервис заказов";
+            margin = 0.02;
+        ]
+
+        datastore_БДзаказовперсональныеданные_c6f87088c2 [
+            shape = none;
+            fixedsize = shape;
+            image = "/tmp/pytm/pytm/images/datastore_black.png";
+            imagescale = true;
+            color = black;
+            fontcolor = black;
+            xlabel = "БД заказов\n(персональные\nданные)";
+            label = "";
+        ]
+
+        datastore_ХранилищесессийRedis_9345ab4c19 [
+            shape = none;
+            fixedsize = shape;
+            image = "/tmp/pytm/pytm/images/datastore_black.png";
+            imagescale = true;
+            color = black;
+            fontcolor = black;
+            xlabel = "Хранилище сессий\n(Redis)";
+            label = "";
+        ]
+
+    }
+
+    subgraph cluster_boundary_Интернетнедовереннаязона_acf3059e70 {
+        graph [
+            fontsize = 10;
+            fontcolor = black;
+            style = dashed;
+            color = firebrick2;
+            label = <<i>Интернет<br/>(недоверенная<br/>зона)</i>>;
+        ]
+
+        actor_Клиентбраузер_d2006ce1bb [
+            shape = square;
+            color = black;
+            fontcolor = black;
+            label = "Клиент (браузер)";
+            margin = 0.02;
+        ]
+
+    }
+
+    actor_Клиентбраузер_d2006ce1bb -> server_ВебприложениеFrontend_f8af758679 [
+        color = black;
+        fontcolor = black;
+        dir = both;
+        label = "(1) HTTP-запрос\n(поиск, корзина)
+    (2) Страница с\nрезультатом";
+    ]
+
+    server_ВебприложениеFrontend_f8af758679 -> datastore_ХранилищесессийRedis_9345ab4c19 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "(3) Проверка\nсессии";
+    ]
+
+    server_ВебприложениеFrontend_f8af758679 -> server_APIшлюз_2c440ebe53 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "(4) Вызов бизнес-\nлогики";
+    ]
+
+    server_APIшлюз_2c440ebe53 -> server_Сервисзаказов_0291419f72 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "(5) Создание\nзаказа";
+    ]
+
+    server_Сервисзаказов_0291419f72 -> datastore_БДзаказовперсональныеданные_c6f87088c2 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "(6) Запись/чтение\nзаказа";
+    ]
+
+    server_Сервисзаказов_0291419f72 -> server_Платёжныйшлюзвнешний_c76a0a7067 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "(7) Инициирование\nплатежа";
+    ]
+
+    server_Платёжныйшлюзвнешний_c76a0a7067 -> server_Сервисзаказов_0291419f72 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "(8) Уведомление о\nстатусе платежа";
+    ]
+
+}
